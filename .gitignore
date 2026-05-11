@@ -1,0 +1,9 @@
+.env
+__pycache__/
+.idea/
+.venv/
+backend/models/
+data/
+*.pt
+*.pkl
+*.csv

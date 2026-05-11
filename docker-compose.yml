@@ -1,0 +1,18 @@
+services:
+  backend:
+    env_file:
+      - .env
+    build: ./backend
+    container_name: sentiment-backend
+    ports:
+      - "8000:8000"
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: sentiment-frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    restart: always
