@@ -1,55 +1,58 @@
 import os
 import torch
-import pandas as pd
 import torch.nn as nn
+import yaml
 
 from torch.utils.data import DataLoader, TensorDataset
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder
 from sklearn.metrics import accuracy_score, f1_score
 from torch.optim import AdamW
 from transformers import BertTokenizer, get_linear_schedule_with_warmup
 
 from backend.app.bert_model import BertRatingClassifier
+from backend.training.data import load_splits
 
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # -> src/
-PROJECT_ROOT = os.path.dirname(BASE_DIR)  # -> project1/
-MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "best.pt")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))    # -> backend/training/
+BACKEND_DIR = os.path.dirname(BASE_DIR)                  # -> backend/
+CONFIG_PATH = os.path.join(BASE_DIR, "config.yaml")
+MODEL_PATH = os.path.join(BACKEND_DIR, "models", "best.pt")
 MODEL_NAME = "bert-base-uncased"
 NUM_LABELS = 5  # 1-5 stars
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+USE_AMP = DEVICE.type == "cuda"
 
-# 1. 加载 tokenizer
 tokenizer = BertTokenizer.from_pretrained(MODEL_NAME)
 
-# 2. 重建模型结构
-model = BertRatingClassifier(
-        num_type_labels=NUM_LABELS
-)
 
-# Train
-def train(model, dataloader, optimizer, scheduler, loss_fn):
+def load_config(path=CONFIG_PATH):
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def train(model, dataloader, optimizer, scheduler, loss_fn, scaler):
     model.train()
     total_loss = 0
 
     for input_ids, attention_mask, rating_labels in dataloader:
-        input_ids = input_ids.to(DEVICE)
-        attention_mask = attention_mask.to(DEVICE)
-        rating_labels = rating_labels.to(DEVICE)
-        rating_logits = model(input_ids, attention_mask)
-        loss = loss_fn(rating_logits, rating_labels)
+        input_ids = input_ids.to(DEVICE, non_blocking=True)
+        attention_mask = attention_mask.to(DEVICE, non_blocking=True)
+        rating_labels = rating_labels.to(DEVICE, non_blocking=True)
 
-        loss.backward()
-        optimizer.step()
-        scheduler.step()
         optimizer.zero_grad()
+        with torch.autocast(device_type=DEVICE.type, enabled=USE_AMP):
+            rating_logits = model(input_ids, attention_mask)
+            loss = loss_fn(rating_logits, rating_labels)
+
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        scheduler.step()
 
         total_loss += loss.item()
     return total_loss / len(dataloader)
 
-# Evaluate
+
 def evaluate(model, dataloader):
     model.eval()
 
@@ -66,36 +69,23 @@ def evaluate(model, dataloader):
             rating_preds_list.append(rating_logits.argmax(1).cpu())
             rating_labels_list.append(rating_labels.cpu())
 
-
     rating_preds = torch.cat(rating_preds_list).numpy()
     rating_labels = torch.cat(rating_labels_list).numpy()
 
     return rating_preds, rating_labels
 
 
+def run_trial(config, save_path=MODEL_PATH):
+    """Train one BERT model for this config, checkpointing to save_path
+    whenever val accuracy improves. Returns (best_val_acc, best_val_f1)."""
+    print(f"Config: {config}")
 
-def main():
-    # -----------------------------
-    # load data
-    # -----------------------------
-    df = pd.read_csv("../data/cleaned_reviews.csv")
+    # test_df is intentionally unused - reserved for evaluate.py
+    train_df, val_df, _test_df = load_splits(samples_per_class=config["samples_per_class"])
 
-    # -----------------------------
-    # train / val split
-    # -----------------------------
-    train_df, val_df = train_test_split(df, test_size=0.2, random_state=42)
-
-    # -----------------------------
-    # transform train and val
-    # -----------------------------
-    rating_encoder = LabelEncoder()
-
-    train_rating = rating_encoder.fit_transform(train_df["label"])
-    val_rating = rating_encoder.transform(val_df["label"])
-
-    # -----------------------------
-    # Tokenize reviews
-    # -----------------------------
+    # labels are already 0-4; app/generation.py relies on predicted_class + 1 == rating
+    train_rating = train_df["label"].to_numpy()
+    val_rating = val_df["label"].to_numpy()
 
     train_encodings = tokenizer(
         train_df["text"].tolist(),
@@ -113,9 +103,6 @@ def main():
         return_tensors="pt"
     )
 
-    # -----------------------------
-    # Prepare dataset & dataloader
-    # -----------------------------
     train_dataset = TensorDataset(
         train_encodings["input_ids"],
         train_encodings["attention_mask"],
@@ -128,27 +115,25 @@ def main():
         torch.tensor(val_rating),
     )
 
-    train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=16)
-    # -----------------------------
-    # Model
-    # -----------------------------
+    train_loader = DataLoader(
+        train_dataset, batch_size=config["batch_size"], shuffle=True, pin_memory=USE_AMP
+    )
+    val_loader = DataLoader(val_dataset, batch_size=config["batch_size"], pin_memory=USE_AMP)
+
     model = BertRatingClassifier(
-        num_type_labels=len(rating_encoder.classes_)
+        num_type_labels=NUM_LABELS
     )
     model.to(DEVICE)
 
-    optimizer = AdamW(model.parameters(), lr=2e-5)
+    optimizer = AdamW(model.parameters(), lr=config["lr"])
     loss_fn = nn.CrossEntropyLoss()
+    scaler = torch.cuda.amp.GradScaler(enabled=USE_AMP)
 
-    # -----------------------------
-    # Train
-    # -----------------------------
-    epochs = 3
     best_acc = 0
+    best_f1 = 0
     torch.cuda.empty_cache()
 
-    total_steps = len(train_loader) * epochs
+    total_steps = len(train_loader) * config["epochs"]
 
     scheduler = get_linear_schedule_with_warmup(
         optimizer,
@@ -156,8 +141,8 @@ def main():
         num_training_steps=total_steps
     )
 
-    for epoch in range(epochs):
-        train_loss = train(model, train_loader, optimizer, scheduler, loss_fn)
+    for epoch in range(config["epochs"]):
+        train_loss = train(model, train_loader, optimizer, scheduler, loss_fn, scaler)
         print(f"Epoch {epoch + 1} | Train Loss: {train_loss:.4f}")
 
         preds, labels = evaluate(model, val_loader)
@@ -166,23 +151,24 @@ def main():
 
         if acc > best_acc:
             best_acc = acc
-            torch.save(model.state_dict(), "../models/best.pt")
+            best_f1 = f1
+            os.makedirs(os.path.dirname(save_path), exist_ok=True)
+            torch.save(model.state_dict(), save_path)
 
         print(f"Epoch {epoch + 1} | Val Acc: {acc:.4f} | F1: {f1:.4f}")
 
-    # # =====================
-    # # Evaluate
-    # # =====================
-    # rating_preds, rating_labels = evaluate(model, val_loader)
-    #
-    # print("\n===== Ticket Type F1 =====")
-    # print(f1_score(rating_labels, rating_preds, average='weighted'))
-    #
-    #
-    # print("\n===== Ticket Type Accuracy =====")
-    # print(accuracy_score(rating_labels, rating_preds))
+    print(f"\nBest Val Acc: {best_acc:.4f}")
+
+    # release GPU memory for repeated calls from search_hparams.py
+    del model
+    torch.cuda.empty_cache()
+
+    return best_acc, best_f1
+
+
+def main(config):
+    run_trial(config)
 
 
 if __name__ == "__main__":
-    main()
-
+    main(load_config())

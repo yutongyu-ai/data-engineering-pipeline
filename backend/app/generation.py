@@ -43,10 +43,10 @@ def run_pipeline(review, model):
             "details": explanation
         }
     else:
-        result = generate_with_few_shot(review, rating)
+        result = generate_with_few_shot(review)
 
         return {
-            "rating": result.get("rating", rating),
+            "rating": result.get("rating", rating),  # fallback only if the LLM response is malformed
             "confidence": confidence,
             "strategy": "LLM",
             "details": result

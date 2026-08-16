@@ -1,0 +1,213 @@
+{
+  "baseline": {
+    "accuracy": 0.5398,
+    "macro_f1": 0.536976029359839,
+    "qwk": 0.7496276037215208
+  },
+  "bert": {
+    "accuracy": 0.644,
+    "macro_f1": 0.6424780318726654,
+    "qwk": 0.8606069622136269
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "llm_call_pct": 0.27,
+      "bert_only_acc_on_confident_subset": 0.6455
+    },
+    {
+      "threshold": 0.35,
+      "llm_call_pct": 1.34,
+      "bert_only_acc_on_confident_subset": 0.649
+    },
+    {
+      "threshold": 0.4,
+      "llm_call_pct": 3.81,
+      "bert_only_acc_on_confident_subset": 0.6572
+    },
+    {
+      "threshold": 0.45,
+      "llm_call_pct": 8.27,
+      "bert_only_acc_on_confident_subset": 0.6694
+    },
+    {
+      "threshold": 0.5,
+      "llm_call_pct": 17.28,
+      "bert_only_acc_on_confident_subset": 0.6896
+    },
+    {
+      "threshold": 0.55,
+      "llm_call_pct": 29.0,
+      "bert_only_acc_on_confident_subset": 0.7155
+    },
+    {
+      "threshold": 0.6,
+      "llm_call_pct": 39.7,
+      "bert_only_acc_on_confident_subset": 0.7454
+    },
+    {
+      "threshold": 0.65,
+      "llm_call_pct": 50.07,
+      "bert_only_acc_on_confident_subset": 0.7725
+    },
+    {
+      "threshold": 0.7,
+      "llm_call_pct": 59.97,
+      "bert_only_acc_on_confident_subset": 0.8076
+    },
+    {
+      "threshold": 0.75,
+      "llm_call_pct": 68.77,
+      "bert_only_acc_on_confident_subset": 0.8361
+    },
+    {
+      "threshold": 0.8,
+      "llm_call_pct": 76.29,
+      "bert_only_acc_on_confident_subset": 0.8621
+    },
+    {
+      "threshold": 0.85,
+      "llm_call_pct": 83.49,
+      "bert_only_acc_on_confident_subset": 0.8964
+    },
+    {
+      "threshold": 0.9,
+      "llm_call_pct": 89.44,
+      "bert_only_acc_on_confident_subset": 0.9432
+    },
+    {
+      "threshold": 0.95,
+      "llm_call_pct": 94.82,
+      "bert_only_acc_on_confident_subset": 0.9749
+    }
+  ],
+  "llm_vs_bert_hard_subset": {
+    "n_samples": 150,
+    "bert_accuracy_on_hard_subset": 0.5,
+    "llm_accuracy_on_hard_subset": 0.5,
+    "avg_llm_latency_sec": 1.115,
+    "llm_rating_equals_bert_seed_pct": 57.33
+  },
+  "error_examples": [
+    {
+      "text": "Sweet start -- bad aftertaste. Nectresse is the new \"non-caloric\" sweetener, which is set to take on Stevia. The monk fruit, the basis of this sweetener, can be used in high-heat cooking, which Stevia",
+      "true_rating": 1,
+      "bert_rating": 2,
+      "bert_confidence": 0.498,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Not a better canned tomato product out there.. Okay - I should probably qualify this by saying there is no way I have tasted EVERY canned tomato product out there - but I have tasted a lot of them, in",
+      "true_rating": 5,
+      "bert_rating": 3,
+      "bert_confidence": 0.409,
+      "llm_rating": 5,
+      "llm_sentiment": "positive"
+    },
+    {
+      "text": "bait & switch. Was turned on to Kashi cereal by my daughter about two years ago.  I usually buy it from my local WalMart but on one occasion ordered from Amazon when local supply dried up.  As for qua",
+      "true_rating": 2,
+      "bert_rating": 3,
+      "bert_confidence": 0.405,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Coffee Purchase. Ordered coffee pods.  Price was right, but half way thru the order Amazon said they could not process my credit card. So I started over and it worked the second time.  Of course, a do",
+      "true_rating": 3,
+      "bert_rating": 3,
+      "bert_confidence": 0.458,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Step in the wrong direction. I've been drinking coconut water for years and I've tried them all ONE, Vita Coco, Naked, etc.. Zico was my favorite until this recent change where they added a new ingred",
+      "true_rating": 2,
+      "bert_rating": 1,
+      "bert_confidence": 0.626,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Ingredients??. I would like to try this item but will not buy because no ingredient information is given.",
+      "true_rating": 3,
+      "bert_rating": 1,
+      "bert_confidence": 0.436,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Makes weak coffee. I bought this for our office Hamilton Beach single cup coffee maker.  To make a medium-strength cup, it takes two pods.",
+      "true_rating": 1,
+      "bert_rating": 2,
+      "bert_confidence": 0.545,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "A taste of Italy every morning. I miss Italy and this starts the day off with a nice reminder. Good taste and aroma, very satisfying especially considering it's a decaf product.",
+      "true_rating": 4,
+      "bert_rating": 5,
+      "bert_confidence": 0.61,
+      "llm_rating": 5,
+      "llm_sentiment": "positive"
+    },
+    {
+      "text": "Under brined olives. These olives seemed to be fresh off the tree and needed to be brined much longer. The fruit was still hard.",
+      "true_rating": 1,
+      "bert_rating": 2,
+      "bert_confidence": 0.559,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Very expensive.. I have been looking for fruit snacks that are free of dyes. I saw these and thought they would be a possible remedy. I couldn't believe that for 16.25, I only got one box and the cont",
+      "true_rating": 3,
+      "bert_rating": 3,
+      "bert_confidence": 0.417,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Impressive, even to a 74 year old Asian American father.. I got this for my dad, who is 74 years old as an anniversary present.  When I told him I got him \"blooming tea\" on the phone, he didn't sound ",
+      "true_rating": 5,
+      "bert_rating": 4,
+      "bert_confidence": 0.496,
+      "llm_rating": 5,
+      "llm_sentiment": "positive"
+    },
+    {
+      "text": "i did not like it. I expected for this kind of money to have a real natural taste of chocolate. I was disappointed $20 for 4 small pieces which were sweetened so much that it killed all chocolate tast",
+      "true_rating": 2,
+      "bert_rating": 2,
+      "bert_confidence": 0.507,
+      "llm_rating": 1,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Ever want to drink a ginger root? Here's your chance.. Ginger isn't the kind of thing that I eat regularly, or in big doses when I do, but I like the flavor. After one sip of this drink mixture though",
+      "true_rating": 2,
+      "bert_rating": 4,
+      "bert_confidence": 0.577,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "an expensive experiment. My 10 year old cat who was recently treated for a build up of tartar wouldn't touch these chews even when I cut them into small pieces and even when they were the only food av",
+      "true_rating": 1,
+      "bert_rating": 1,
+      "bert_confidence": 0.519,
+      "llm_rating": 2,
+      "llm_sentiment": "negative"
+    },
+    {
+      "text": "Much more appealing than Slim Jims. As a kid I loved to eat Slim Jims but gave them up as an adult because I can't tolerate the greasiness.  I wish I knew about Short Shots sooner because these things",
+      "true_rating": 4,
+      "bert_rating": 5,
+      "bert_confidence": 0.563,
+      "llm_rating": 4,
+      "llm_sentiment": "positive"
+    }
+  ]
+}

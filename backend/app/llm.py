@@ -49,7 +49,20 @@ def generate_explanation_structured(review, rating):
     return json.loads(response.choices[0].message.content)
 
 
-def generate_with_few_shot(review, rating):
+FEW_SHOT_EXAMPLES = [
+    (
+        "Good, I like this product very much.",
+        {
+            "rating": 5,
+            "sentiment": "positive",
+            "key_points": ["likes product"],
+            "explanation": "Clearly positive sentiment",
+        },
+    ),
+]
+
+
+def generate_with_few_shot(review):
     messages = [
         {"role": "system", "content": """You are a strict sentiment analysis expert.
 
@@ -57,14 +70,14 @@ def generate_with_few_shot(review, rating):
         - Understand the review
         - Determine sentiment
         - Assign a reasonable rating
-        
+
         Guidelines:
         - Positive sentiment usually corresponds to rating 4 or 5
         - Neutral sentiment usually corresponds to rating 3
         - Negative sentiment usually corresponds to rating 1 or 2
-        
+
         Be consistent between sentiment and rating
-        
+
         Return JSON:
         - rating (1 - 5)
         - sentiment (positive / neutral / negative)
@@ -72,22 +85,14 @@ def generate_with_few_shot(review, rating):
         - explanation (short sentence)
         """
          },
-
-        {
-            "role": "user",
-            "content": """Review: "Good, I like this product very much."
-            Output:
-            {
-              "rating": 5,
-              "sentiment": "positive",
-              "key_points": ["likes product"],
-              "explanation": "Clearly positive sentiment"
-            }
-            """
-        },
-
-        {"role": "user", "content": f"""Review: "{review}"\nRating: {rating}\nOutput JSON:"""}
     ]
+
+    for example_review, example_output in FEW_SHOT_EXAMPLES:
+        messages.append({"role": "user", "content": f'Review: "{example_review}"\nOutput JSON:'})
+        messages.append({"role": "assistant", "content": json.dumps(example_output)})
+
+
+    messages.append({"role": "user", "content": f'Review: "{review}"\nOutput JSON:'})
 
     response = client.chat.completions.create(
         model="gpt-4o-mini",

@@ -1,0 +1,7 @@
+# Default hyperparameters for train_bert.py.
+# lr/batch_size chosen by search_hparams.py's grid search - see
+# reports/hparam_search_results.json for the full comparison.
+batch_size: 64
+epochs: 3
+lr: 5.0e-5
+samples_per_class: 20000

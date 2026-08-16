@@ -1,9 +1,13 @@
 .env
 __pycache__/
+.pytest_cache/
 .idea/
 .venv/
 backend/models/
 data/
+logs/
 *.pt
 *.pkl
 *.csv
+*.slurm
+reports/llm_vs_bert_raw.json

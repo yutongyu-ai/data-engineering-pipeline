@@ -1,0 +1,98 @@
+[
+  {
+    "trial": 7,
+    "config": {
+      "batch_size": 64,
+      "epochs": 4,
+      "lr": 5e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6446,
+    "val_f1": 0.6418167387585737,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_7.pt"
+  },
+  {
+    "trial": 5,
+    "config": {
+      "batch_size": 64,
+      "epochs": 4,
+      "lr": 3e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6421,
+    "val_f1": 0.64235814894618,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_5.pt"
+  },
+  {
+    "trial": 3,
+    "config": {
+      "batch_size": 64,
+      "epochs": 4,
+      "lr": 2e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6419,
+    "val_f1": 0.6418046808901742,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_3.pt"
+  },
+  {
+    "trial": 2,
+    "config": {
+      "batch_size": 32,
+      "epochs": 4,
+      "lr": 2e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6417,
+    "val_f1": 0.6413110007289694,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_2.pt"
+  },
+  {
+    "trial": 0,
+    "config": {
+      "batch_size": 32,
+      "epochs": 4,
+      "lr": 1e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6398,
+    "val_f1": 0.6377146207100894,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_0.pt"
+  },
+  {
+    "trial": 4,
+    "config": {
+      "batch_size": 32,
+      "epochs": 4,
+      "lr": 3e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6397,
+    "val_f1": 0.6381047667917099,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_4.pt"
+  },
+  {
+    "trial": 6,
+    "config": {
+      "batch_size": 32,
+      "epochs": 4,
+      "lr": 5e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.639,
+    "val_f1": 0.6411057897956036,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_6.pt"
+  },
+  {
+    "trial": 1,
+    "config": {
+      "batch_size": 64,
+      "epochs": 4,
+      "lr": 1e-05,
+      "samples_per_class": 20000
+    },
+    "val_acc": 0.6334,
+    "val_f1": 0.630688313953125,
+    "checkpoint": "/net/scratch/k91450yy/project1/backend/models/search/trial_1.pt"
+  }
+]

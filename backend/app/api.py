@@ -38,7 +38,3 @@ def predict(review: ReviewRequest):
     result = run_pipeline(review.text, model)
     return result
 
-
-
-
-

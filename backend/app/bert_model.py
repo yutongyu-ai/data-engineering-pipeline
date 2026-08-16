@@ -3,17 +3,12 @@ import torch.nn as nn
 from transformers import BertModel
 
 class BertRatingClassifier(nn.Module):
-    """
-    Multi-task BERT model:
-    - Shared encoder
-    - Two classification heads
-    """
+    """bert-base-uncased + linear head over [CLS], predicting star rating class (0-4)."""
     def __init__(self, num_type_labels: int):
         super(BertRatingClassifier, self).__init__()
         self.bert = BertModel.from_pretrained('bert-base-uncased')
         self.dropout = nn.Dropout(0.3)
 
-        # Task-specific heads
         self.rating_classifier = nn.Linear(self.bert.config.hidden_size, num_type_labels)
 
     def forward(self, input_ids, attention_mask, token_type_ids=None):
